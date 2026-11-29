@@ -17,7 +17,8 @@ Thumbs.db
 .idea/
 
 # Real partner data: never commit (use fake demo data only)
-data/real/
+# data/ holds the local H2 database file
+data/
 *.private.*
 
 HELP.md
