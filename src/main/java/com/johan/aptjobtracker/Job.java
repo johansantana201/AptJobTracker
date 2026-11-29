@@ -8,22 +8,29 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 public class Job {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
-	
+
+	@NotNull(message = "Pick the date of the job")
 	@Column(nullable = false)
 	private LocalDate date;
-	
+
+	@NotBlank(message = "Enter the apartment unit")
 	@Column(nullable = false)
 	private String unit;
-	
+
+	@NotBlank(message = "Describe what was done")
 	@Column(nullable = false)
 	private String description;
-	
+
+	@Min(value = 1, message = "Quantity must be at least 1")
 	private int quantity = 1;
 	
 	@Column(precision = 10, scale = 2)
