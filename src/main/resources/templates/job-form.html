@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Log a job · AptJobTracker</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main>
+	<header class="top">
+		<h1>Log a job</h1>
+	</header>
+
+	<!-- th:object ties the form to the "job" the controller put in the model.
+	     Each th:field="*{...}" reads and writes one field of that Job. -->
+	<form class="card" th:action="@{/jobs}" th:object="${job}" method="post" novalidate>
+
+		<label for="date">Date</label>
+		<input type="date" th:field="*{date}">
+		<p class="error" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></p>
+
+		<label for="unit">Apartment unit</label>
+		<input type="text" th:field="*{unit}" placeholder="e.g. 4B" autocapitalize="characters">
+		<p class="error" th:if="${#fields.hasErrors('unit')}" th:errors="*{unit}"></p>
+
+		<label for="description">What was done</label>
+		<textarea th:field="*{description}" rows="3" placeholder="e.g. Replaced kitchen faucet"></textarea>
+		<p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+
+		<label for="quantity">Quantity</label>
+		<input type="number" th:field="*{quantity}" min="1" inputmode="numeric">
+		<p class="error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></p>
+
+		<div class="actions">
+			<button type="submit" class="button">Save job</button>
+			<a class="link" th:href="@{/jobs}">Cancel</a>
+		</div>
+	</form>
+</main>
+</body>
+</html>

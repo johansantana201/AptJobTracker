@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Jobs · AptJobTracker</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main>
+	<header class="top">
+		<h1>Jobs</h1>
+		<a class="button" th:href="@{/jobs/new}">+ Log a job</a>
+	</header>
+
+	<p class="empty" th:if="${jobs.isEmpty()}">No jobs logged yet. Tap "Log a job" to add the first one.</p>
+
+	<ul class="job-list" th:unless="${jobs.isEmpty()}">
+		<li class="job" th:each="job : ${jobs}">
+			<div class="job-top">
+				<span class="unit" th:text="'Unit ' + ${job.unit}">Unit 4B</span>
+				<span class="date" th:text="${#temporals.format(job.date, 'EEE, MMM d')}">Fri, Nov 27</span>
+			</div>
+			<p class="desc" th:text="${job.description}">Replaced kitchen faucet</p>
+			<span class="qty" th:text="'Qty ' + ${job.quantity}">Qty 1</span>
+		</li>
+	</ul>
+</main>
+</body>
+</html>
