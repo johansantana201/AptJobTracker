@@ -9,7 +9,7 @@
 > A quick way for a building super to log every job as it happens, so the biweekly invoice to the owner is complete and stress-free.
 
 **Partner:** The super of a ~62-unit apartment building · **Partner's role:** Building superintendent
-**Team:** Johan Santana · **Course:** CMP 464/343 Product 2 · **Last updated:** Nov 23, 2026
+**Team:** Johan Santana · **Course:** CMP 464/343 Product 2 · **Last updated:** Dec 2, 2026
 **Live demo:** TODO (see Demo section)
 
 ---
@@ -50,10 +50,11 @@ He is paid every two weeks by the building's owner: a **base salary plus a per-j
 - **What they've tried / wish existed:** He wants everything tracked. He would log jobs at the end of the day.
 - **Best quote:** TODO: a direct quote, word for word.
 
-### Conversation #2 · TODO
-*(Plan: in person. Show him the first working version and ask the open questions below. This can double as the Partner Feedback conversation.)*
+### Conversation #2 · Dec 1, 2026 · In person · with the super (feedback on the first version)
+- Showed him the first working version (log a job + job list).
+- **Key finding:** he wants to set a price **when he logs a job**, not only at invoice time, even though prices vary from job to job. See [Partner Feedback](#10-partner-feedback).
 
-**Open questions for him:**
+**Still-open questions for him:**
 - What does **Quantity** mean on his invoice? (For example, 3 faucets = qty 3. Is painting always qty 1?)
 - How do **materials** appear on the invoice: as their own line items, or as separate receipts?
 - How does he send the invoice: printed, emailed, texted?
@@ -105,7 +106,7 @@ flowchart TD
 | Recording jobs | Memory, occasional paper | Every job recorded the same day | Nothing captures a job when it happens |
 | Remembering job details | Memory | Description of what was done, saved with the job | Details needed for pricing fade over 2 weeks |
 | Repeat jobs | Rewritten from scratch each time | Reuse a past job's description | No shortcut for common jobs |
-| Pricing | Set from memory at invoice time | Set at invoice time, with last price as a starting point | No record of what he charged before |
+| Pricing | Set from memory at invoice time | Set on the spot when logging (optional), or at invoice time, with last price as a starting point | No record of what he charged before |
 | Catching mistakes | Son cross-checks from memory | Warning when the same job/unit appears twice | No reliable check for doubles or misses |
 | Building the invoice | Done by hand, added up manually | Totals calculated in his existing format | Manual adding is slow and error-prone |
 
@@ -117,7 +118,8 @@ flowchart TD
 
 | Feature (what it does) | Benefit for the partner | MVP or Later? |
 |---|---|---|
-| **Quick job log:** date, unit, description, quantity | Every job is recorded the same day, nothing to recall later | **MVP** |
+| **Quick job log:** date, unit, description, quantity | Every job is recorded the same day, nothing to recall later | **MVP** ✅ built |
+| **Optional price on the spot:** price per unit when logging; list shows totals and flags "No price yet" | Prices a job while the details are fresh, without forcing it *(added from partner feedback)* | **MVP** ✅ built |
 | **Repeat a recent job:** copies the description, he only changes the date and unit | Common jobs (e.g. faucet replacement) take seconds to log | **MVP** |
 | **Biweekly invoice view:** lists the period's jobs, he sets prices, it calculates totals in his format (Unit / Description / Qty / Unit Price / Total) | Invoice is ready without adding by hand | **MVP** |
 | **Last-price suggestion:** shows what he charged last time for that job, editable | A starting point for pricing, without forcing a fixed price | **MVP** |
@@ -205,17 +207,28 @@ TODO: Add screenshots, a short video, or a live link. Use **fake demo data**, no
 
 ## 10. Partner Feedback
 
-**Date and format:** TODO
+### Round 1: first working version
+**Date and format:** Dec 1, 2026 · In person · Shown on my laptop
 
-- TODO: "Quote 1"
-- TODO: "Quote 2"
+**What I showed him:** The job log form (date, unit, description, quantity) and the job list.
 
-**What worked:** TODO
-**What didn't / was confusing:** TODO
-**What they'd want next:** TODO
+**What he said** *(paraphrased, TODO: replace with his exact words)*:
+- Even though there are no set prices for jobs, he wants to be able to **set a price on the spot** when he logs a job.
+- TODO: "Quote 1" (word for word)
+- TODO: "Quote 2" (word for word)
+
+**What worked:** TODO (what did he like or find easy?)
+**What didn't / was confusing:** Prices could only be set later (at invoice time), but he wants to price a job while it's fresh.
+**What they'd want next:** An optional price field when logging a job.
+
+**What I changed because of it:**
+- Added an optional **price per unit** to the log form. He can fill it in on the spot or leave it empty and price it later.
+- The job list now shows each job's total (quantity × unit price), and unpriced jobs are marked **"No price yet"** so they don't get missed before the invoice.
 
 ---
 
 ## 12. What We Learned
 
-TODO: Fill in as you go. What you didn't know at first, how you figured it out, where AI tools got it wrong, and what you'd do differently.
+- **I assumed pricing only happened at invoice time.** In discovery he said he sets prices when he builds the invoice, so the first version had no price field. When he actually used it, he said he wants to set a price on the spot. What someone describes about their process isn't always what they'd want from a tool, and showing him a working version is how I found out.
+
+TODO: Keep adding as you go: what else you didn't know at first, how you figured it out, where AI tools got it wrong, and what you'd do differently.
