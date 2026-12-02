@@ -22,7 +22,19 @@
 				<span class="date" th:text="${#temporals.format(job.date, 'EEE, MMM d')}">Fri, Nov 27</span>
 			</div>
 			<p class="desc" th:text="${job.description}">Replaced kitchen faucet</p>
-			<span class="qty" th:text="'Qty ' + ${job.quantity}">Qty 1</span>
+			<div class="job-bottom">
+				<span class="qty" th:text="'Qty ' + ${job.quantity}">Qty 1</span>
+
+				<!-- Priced: show the total. If more than 1, also show how it was calculated. -->
+				<span class="price" th:if="${job.unitPrice != null}">
+					<span class="calc" th:if="${job.quantity > 1}"
+						th:text="${job.quantity} + ' × $' + ${#numbers.formatDecimal(job.unitPrice, 1, 'COMMA', 2, 'POINT')} + ' = '">2 × $45.00 = </span>
+					<strong th:text="'$' + ${#numbers.formatDecimal(job.totalPrice, 1, 'COMMA', 2, 'POINT')}">$90.00</strong>
+				</span>
+
+				<!-- Not priced yet: make it easy to spot. -->
+				<span class="no-price" th:if="${job.unitPrice == null}">No price yet</span>
+			</div>
 		</li>
 	</ul>
 </main>

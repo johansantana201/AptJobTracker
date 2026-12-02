@@ -32,6 +32,13 @@
 		<input type="number" th:field="*{quantity}" min="1" inputmode="numeric">
 		<p class="error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></p>
 
+		<label for="unitPrice">Price per unit <span class="optional">(optional)</span></label>
+		<div class="money">
+			<span class="money-sign">$</span>
+			<input type="number" th:field="*{unitPrice}" min="0" step="0.01" inputmode="decimal" placeholder="Leave empty to price later">
+		</div>
+		<p class="error" th:if="${#fields.hasErrors('unitPrice')}" th:errors="*{unitPrice}"></p>
+
 		<div class="actions">
 			<button type="submit" class="button">Save job</button>
 			<a class="link" th:href="@{/jobs}">Cancel</a>

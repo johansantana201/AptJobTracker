@@ -8,6 +8,7 @@
 	--accent: #1f6feb;
 	--accent-text: #ffffff;
 	--error: #c62828;
+	--warning: #a15c00;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,6 +21,7 @@
 		--accent: #4c8dff;
 		--accent-text: #0b0d10;
 		--error: #ff6b6b;
+		--warning: #f0b45a;
 	}
 }
 
@@ -90,6 +92,35 @@ h1 { font-size: 1.6rem; margin: 0; }
 	justify-content: space-between;
 	gap: 8px;
 }
+
+.job-bottom {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.price .calc { color: var(--muted); font-size: 0.9rem; }
+
+/* Unpriced jobs stand out so he remembers to price them before the invoice. */
+.no-price {
+	color: var(--warning);
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.optional { color: var(--muted); font-weight: 400; }
+
+/* "$" sits inside the left edge of the price box. */
+.money { position: relative; }
+.money-sign {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+}
+.money input { padding-left: 26px; }
 
 .unit { font-weight: 700; }
 .date, .qty { color: var(--muted); font-size: 0.9rem; }
