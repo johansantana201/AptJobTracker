@@ -8,6 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -33,9 +35,23 @@ public class Job {
 	@Min(value = 1, message = "Quantity must be at least 1")
 	private int quantity = 1;
 	
+	// Optional: he can set it when he logs the job, or leave it empty and price it later.
+	// @Digits matches the column size below, so a bad value gets a friendly message
+	// instead of a database error.
+	@DecimalMin(value = "0.00", message = "Price can't be negative")
+	@Digits(integer = 8, fraction = 2, message = "Use a price like 45 or 45.50")
 	@Column(precision = 10, scale = 2)
 	private BigDecimal unitPrice;
-	
+
+	// Quantity x unit price, or null if there's no price yet.
+	// Not saved in the database (it's calculated), so it can never get out of sync.
+	public BigDecimal getTotalPrice() {
+		if (unitPrice == null) {
+			return null;
+		}
+		return unitPrice.multiply(BigDecimal.valueOf(quantity));
+	}
+
 	
 	public Long getId() {
 		return id;
