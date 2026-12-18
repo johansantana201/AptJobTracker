@@ -9,8 +9,8 @@
 > A quick way for a building super to log every job as it happens, so the biweekly invoice to the owner is complete and stress-free.
 
 **Partner:** The super of a ~62-unit apartment building · **Partner's role:** Building superintendent
-**Team:** Johan Santana · **Course:** CMP 464/343 Product 2 · **Last updated:** Dec 2, 2026
-**Live demo:** TODO (see Demo section)
+**Team:** Johan Santana · **Course:** CMP 464/343 Product 2 · **Last updated:** Dec 18, 2026
+**Live demo:** https://aptjobtracker.onrender.com/login (login required, see [Demo](#9-demo))
 
 ---
 
@@ -120,23 +120,31 @@ flowchart TD
 |---|---|---|
 | **Quick job log:** date, unit, description, quantity | Every job is recorded the same day, nothing to recall later | **MVP** ✅ built |
 | **Optional price on the spot:** price per unit when logging; list shows totals and flags "No price yet" | Prices a job while the details are fresh, without forcing it *(added from partner feedback)* | **MVP** ✅ built |
-| **Repeat a recent job:** copies the description, he only changes the date and unit | Common jobs (e.g. faucet replacement) take seconds to log | **MVP** |
-| **Biweekly invoice view:** lists the period's jobs, he sets prices, it calculates totals in his format (Unit / Description / Qty / Unit Price / Total) | Invoice is ready without adding by hand | **MVP** |
-| **Last-price suggestion:** shows what he charged last time for that job, editable | A starting point for pricing, without forcing a fixed price | **MVP** |
-| **Duplicate warning:** warns if the same job for the same unit is logged twice in a period | Prevents double-charging by mistake | **MVP** |
+| **Invoices:** tick the unbilled jobs to put on an invoice; it's laid out in his format (Unit / Description / Qty / Unit Price / Total) with the total calculated, flags jobs with no price, and a job can't be billed twice | Invoice is ready without adding by hand, and nothing gets billed twice | **MVP** ✅ built |
+| **Edit a job later:** open any job to change it or add the price | He can still price at invoice time, the way he does today | **MVP** ✅ built |
+| **Login:** one account, "keep me logged in" on his phone | His job and price history stays private | **MVP** ✅ built |
+| **Job photo:** attach a photo when logging (shrunk on the phone before upload) | Easier to remember what each job involved when pricing it | ✅ built |
+| **Buildings view:** both buildings (307: A–F, 309: G–L, 5 floors each) as a grid; shows jobs per apartment and which have unbilled work; tap to see that apartment's jobs | See at a glance where work was done and what's still unbilled | ✅ built |
+| **Search** the job list by unit or description | Find a past job quickly | ✅ built |
+| **Print / Save as PDF** for an invoice | A clean copy to send the owner | ✅ built |
+| **Repeat a recent job:** copies the description, he only changes the date and unit | Common jobs (e.g. faucet replacement) take seconds to log | Next |
+| **Last-price suggestion:** shows what he charged last time for that job, editable | A starting point for pricing, without forcing a fixed price | Next |
+| **Duplicate warning:** warns if the same job for the same unit is logged within 14 days | Prevents double-charging by mistake | Next |
 | Materials / receipt amounts per job | Reimbursements are tracked alongside jobs | Later (TODO: confirm how materials go on the invoice) |
 | Receipt photos | No more pile of receipts at home | Later |
-| Export / share invoice (PDF or text) | Send it to the owner directly from his phone | Later |
 | Shared access for his son | Son can help review without relying on memory | Later |
 
-**MVP (2–3 features):**
-- Quick job log, with "repeat a recent job"
-- Biweekly invoice view with last-price suggestions and totals
-- Duplicate warning (same job + same unit in one period)
+**MVP (built):**
+- Quick job log with an optional price, editable later
+- Invoices in his format, with totals and "no price yet" warnings
+- Login so his data is private
+
+**Next:**
+- Repeat a recent job, with the last price as a suggestion
+- Duplicate warning (same job + same unit within 14 days)
 
 **Later:**
 - Materials and receipt amounts, receipt photos
-- Export or share the invoice as a PDF or text
 - Access for his son
 
 **Not doing:**
@@ -149,34 +157,34 @@ flowchart TD
 
 ## 7. Tech Stack & Architecture
 
-> TODO: These are draft choices. Confirm or change them before building, and make sure you can explain each "why."
-
 ### Surface
 - **Surface:** Web app, mobile-first (can be added to his iPhone home screen)
-- **Why:** He uses an iPhone 15 and will log jobs at the end of the day, wherever he is. A web app works on his phone without an App Store install, and you can demo it with a live link.
+- **Why:** He uses an iPhone 15 and will log jobs at the end of the day, wherever he is. A web app works on his phone without an App Store install, and it can be demoed with a live link.
 
 ### Stack
 | Piece | Choice | Why |
 |---|---|---|
-| Front end / interface | TODO (e.g. React + Vite, or plain HTML/JS) | |
-| Back end / automation logic | TODO | |
-| Data | TODO (must survive his phone clearing browser data, e.g. a hosted database) | |
-| Outside services / APIs | None for MVP | |
-| Hosting / where it runs | TODO (e.g. Vercel, Netlify, GitHub Pages) | |
+| Front end / interface | Server-rendered HTML with **Thymeleaf**, plain CSS (dark, Notion-style), a small vanilla JS file | Pages load fast on a phone with no build step; JS only adds extras (show password, photo shrinking, tick-all) |
+| Back end | **Java 21, Spring Boot 4** (Spring MVC, Spring Data JPA, Bean Validation, Spring Security) | Forms, validation, database access and login are built in |
+| Data | **PostgreSQL on Neon** in production; an H2 file database for local development | Data lives on a server, not his phone, so it survives a lost phone or cleared browser. Photos are stored in the database because Render's free disk is wiped on every restart |
+| Outside services / APIs | None | Nothing to pay for or break |
+| Hosting | **Render** (Docker web service, free plan) | Builds straight from GitHub on every push. The free plan sleeps after 15 idle minutes, so the first visit can take up to a minute |
+
+Secrets (database password, login, remember-me key) are environment variables set in Render, never in the repo. See [.env.example](.env.example).
 
 ### Architecture
-*TODO: Update once the stack is chosen.*
 
 ```mermaid
 flowchart LR
-  U["Super (end of day, on iPhone)"] --> L["Log job / repeat job"]
-  L --> D[("Jobs: date, unit, description, qty, price")]
-  L --> W["Duplicate check: same job + unit this period?"]
-  W --> U
-  I["Invoice time (every 2 weeks)"] --> V["Invoice view: load period's jobs,<br/>suggest last price, calculate totals"]
-  D --> V
-  V --> O["Invoice in his format<br/>Unit / Description / Qty / Unit Price / Total"]
+  U["Super on his iPhone"] -->|HTTPS| R["Render: Spring Boot app<br/>(Docker)"]
+  R --> S["Spring Security<br/>login + remember-me"]
+  S --> C["Controllers<br/>Jobs · Invoices · Buildings · Photos"]
+  C --> T["Thymeleaf pages"]
+  C --> J["Spring Data JPA"]
+  J --> N[("Neon Postgres<br/>job · invoice · job_photo")]
 ```
+
+**Data model:** a `Job` (date, unit, description, quantity, optional unit price, optional photo) can belong to one `Invoice`. Totals are calculated from the jobs, never stored, so editing a price updates the invoice too.
 
 ---
 
@@ -195,13 +203,31 @@ flowchart LR
 
 **What you'll need to do:** At the end of each day, take a minute to log the jobs you did. Every two weeks, open the invoice, set the prices, and send it.
 
-**What it won't do (yet):** Store receipt photos, track your salary, or send the invoice for you.
+**What it won't do (yet):** Store receipts, track your salary, or send the invoice for you (you can print it or save it as a PDF and send that).
 
 ---
 
 ## 9. Demo
 
-TODO: Add screenshots, a short video, or a live link. Use **fake demo data**, not real units or amounts.
+**Live app:** https://aptjobtracker.onrender.com/login
+
+It needs a login because it holds his real job and price history, so the login isn't posted here. TODO: share demo access with the instructor privately, or demo it live in class.
+
+> The app runs on Render's free plan, which sleeps when nobody uses it. The first visit can take up to a minute to load.
+
+**What you can do in it:**
+1. **Log a job:** date, unit (suggestions 1A–5L), what was done, quantity, an optional price, and an optional photo.
+2. **All jobs:** every job in a table, newest first, with its total, whether it's been billed, and a search box. Tap a job to edit it or add a price.
+3. **Invoices:** tick the unbilled jobs, create the invoice, then print it or save it as a PDF. Jobs without a price are flagged before sending.
+4. **Buildings:** a grid of both buildings showing which apartments have had work and which have work not billed yet.
+
+**Screenshots:** TODO: add screenshots taken with **fake demo data** (no real units or amounts).
+
+**Run it locally:**
+```powershell
+copy .env.example .env   # then fill in APP_USERNAME, APP_PASSWORD, REMEMBER_ME_KEY
+.\mvnw spring-boot:run   # open http://localhost:8080
+```
 
 ---
 
