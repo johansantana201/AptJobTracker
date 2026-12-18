@@ -13,6 +13,12 @@
 		<a class="button" th:href="@{/jobs/new}">+ Log a job</a>
 	</header>
 
+	<!-- Logging out must be a POST (with the security token th:action adds),
+	     so a link on another site can't log him out. -->
+	<form class="logout" th:action="@{/logout}" method="post">
+		<button type="submit" class="link-button">Log out</button>
+	</form>
+
 	<p class="empty" th:if="${jobs.isEmpty()}">No jobs logged yet. Tap "Log a job" to add the first one.</p>
 
 	<ul class="job-list" th:unless="${jobs.isEmpty()}">

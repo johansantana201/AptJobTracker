@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Log in · AptJobTracker</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="narrow">
+	<header class="top">
+		<h1>AptJobTracker</h1>
+	</header>
+
+	<!-- Spring Security adds ?error after a wrong password, and ?logout after logging out. -->
+	<p class="error" th:if="${param.error}">Wrong username or password.</p>
+	<p class="notice" th:if="${param.logout}">You've been logged out.</p>
+
+	<!-- th:action adds a hidden security (CSRF) token, which Spring Security requires. -->
+	<form class="card" th:action="@{/login}" method="post">
+		<label for="username">Username</label>
+		<input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" required autofocus>
+
+		<label for="password">Password</label>
+		<input type="password" id="password" name="password" autocomplete="current-password" required>
+
+		<label class="check">
+			<input type="checkbox" name="remember-me" checked>
+			Keep me logged in on this device
+		</label>
+
+		<div class="actions">
+			<button type="submit" class="button">Log in</button>
+		</div>
+	</form>
+</main>
+</body>
+</html>

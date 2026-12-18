@@ -1,0 +1,8 @@
+target/
+data/
+.env
+.git/
+.idea/
+.vscode/
+.settings/
+*.mp4

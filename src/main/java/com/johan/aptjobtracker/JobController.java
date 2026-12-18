@@ -1,7 +1,9 @@
 package com.johan.aptjobtracker;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,10 +20,13 @@ import jakarta.validation.Valid;
 public class JobController {
 
 	private final JobRepository jobRepository;
+	private final ZoneId timezone;
 
-	// Spring passes in the repository automatically (constructor injection).
-	public JobController(JobRepository jobRepository) {
+	// Spring passes in the repository and the app.timezone setting automatically
+	// (constructor injection).
+	public JobController(JobRepository jobRepository, @Value("${app.timezone}") String timezone) {
 		this.jobRepository = jobRepository;
+		this.timezone = ZoneId.of(timezone);
 	}
 
 	// Trims extra spaces from every text field, and turns empty text into null.
@@ -49,7 +54,8 @@ public class JobController {
 	@GetMapping("/jobs/new")
 	public String newJobForm(Model model) {
 		Job job = new Job();
-		job.setDate(LocalDate.now());
+		// "Today" in his timezone, not the server's (Render runs on UTC).
+		job.setDate(LocalDate.now(timezone));
 		model.addAttribute("job", job);
 		return "job-form";
 	}
