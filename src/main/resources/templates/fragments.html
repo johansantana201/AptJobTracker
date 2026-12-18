@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Pieces shared by every page, so the header and tabs are written once.
+     Pages pull them in with th:replace="~{fragments :: name}". -->
+
+<head th:fragment="head(title)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="dark">
+	<meta name="theme-color" content="#191919">
+	<title th:text="${title} + ' · AptJobTracker'">AptJobTracker</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<script th:src="@{/js/app.js}" defer></script>
+</head>
+
+<body>
+
+<!-- Top of every logged-in page: title, "Log a job" button, and the tabs. -->
+<header class="page-head" th:fragment="header">
+	<div class="topbar">
+		<span class="brand">AptJobTracker</span>
+		<!-- Logging out must be a POST (with the security token th:action adds),
+		     so a link on another site can't log him out. -->
+		<form th:action="@{/logout}" method="post">
+			<button type="submit" class="ghost small">Log out</button>
+		</form>
+	</div>
+
+	<div class="title-row">
+		<h1>Work Log</h1>
+		<a class="button" th:href="@{/jobs/new}">Log a job</a>
+	</div>
+
+	<nav class="tabs" aria-label="Sections">
+		<a class="tab" th:href="@{/jobs}" th:classappend="${tab == 'jobs'} ? 'active'"
+			th:attr="aria-current=${tab == 'jobs'} ? 'page'">
+			<th:block th:replace="~{fragments :: icon('clock')}"></th:block>All jobs
+		</a>
+		<a class="tab" th:href="@{/invoices}" th:classappend="${tab == 'invoices'} ? 'active'"
+			th:attr="aria-current=${tab == 'invoices'} ? 'page'">
+			<th:block th:replace="~{fragments :: icon('invoice')}"></th:block>Invoices
+		</a>
+		<a class="tab" th:href="@{/buildings}" th:classappend="${tab == 'buildings'} ? 'active'"
+			th:attr="aria-current=${tab == 'buildings'} ? 'page'">
+			<th:block th:replace="~{fragments :: icon('building')}"></th:block>Buildings
+		</a>
+	</nav>
+</header>
+
+<!-- Small line icons (drawn with SVG so there's nothing to download).
+     Usage: th:replace="~{fragments :: icon('photo')}" -->
+<th:block th:fragment="icon(name)" th:switch="${name}">
+	<svg th:case="'clock'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+	<svg th:case="'invoice'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+	<svg th:case="'building'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M10 21v-3h4v3M9 7h.01M12 7h.01M15 7h.01M9 11h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01"/></svg>
+	<svg th:case="'search'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+	<svg th:case="'photo'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg>
+	<svg th:case="'page'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+	<svg th:case="'door'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16M14 12h.01"/></svg>
+	<svg th:case="'calendar'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+	<svg th:case="'dollar'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.4 4.5 3.2-2 3-4.5 3-4.5-1.3-4.5-3"/></svg>
+	<svg th:case="'lock'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+	<svg th:case="'hash'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/></svg>
+	<svg th:case="'eye'" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+</th:block>
+
+</body>
+</html>

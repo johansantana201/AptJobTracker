@@ -1,48 +1,85 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Log a job · AptJobTracker</title>
-	<link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<!-- One form for both "Log a job" (no id yet) and editing an existing job. -->
+<head th:replace="~{fragments :: head(${job.id == null} ? 'Log a job' : 'Edit job')}"></head>
 <body>
-<main>
-	<header class="top">
-		<h1>Log a job</h1>
-	</header>
+<main class="medium">
+	<a class="back" th:href="@{/jobs}">← All jobs</a>
+	<h1 th:text="${job.id == null} ? 'Log a job' : 'Edit job'">Log a job</h1>
 
-	<!-- th:object ties the form to the "job" the controller put in the model.
-	     Each th:field="*{...}" reads and writes one field of that Job. -->
-	<form class="card" th:action="@{/jobs}" th:object="${job}" method="post" novalidate>
+	<p class="muted" th:if="${job.invoice != null}">
+		On <a th:href="@{/invoices/{id}(id=${job.invoice.id})}" th:text="'Invoice #' + ${job.invoice.id}">Invoice #2</a>.
+		Changes here update that invoice too.
+	</p>
+
+	<!-- th:object ties the form to the "job" in the model; each th:field reads and writes
+	     one of its fields. enctype="multipart/form-data" is needed to send a photo. -->
+	<form class="stack" method="post" enctype="multipart/form-data" novalidate
+		th:action="${job.id == null} ? @{/jobs} : @{/jobs/{id}(id=${job.id})}" th:object="${job}">
 
 		<label for="date">Date</label>
 		<input type="date" th:field="*{date}">
-		<p class="error" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></p>
+		<p class="field-error" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></p>
 
 		<label for="unit">Apartment unit</label>
-		<input type="text" th:field="*{unit}" placeholder="e.g. 4B" autocapitalize="characters">
-		<p class="error" th:if="${#fields.hasErrors('unit')}" th:errors="*{unit}"></p>
+		<input type="text" th:field="*{unit}" list="apartments" placeholder="e.g. 4B" autocapitalize="characters" autocomplete="off">
+		<!-- Suggestions while typing: 1A ... 5L. He can still type anything (e.g. "Boiler room"). -->
+		<datalist id="apartments">
+			<option th:each="apt : ${apartments}" th:value="${apt}"></option>
+		</datalist>
+		<p class="field-error" th:if="${#fields.hasErrors('unit')}" th:errors="*{unit}"></p>
 
 		<label for="description">What was done</label>
 		<textarea th:field="*{description}" rows="3" placeholder="e.g. Replaced kitchen faucet"></textarea>
-		<p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+		<p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
 
-		<label for="quantity">Quantity</label>
-		<input type="number" th:field="*{quantity}" min="1" inputmode="numeric">
-		<p class="error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></p>
-
-		<label for="unitPrice">Price per unit <span class="optional">(optional)</span></label>
-		<div class="money">
-			<span class="money-sign">$</span>
-			<input type="number" th:field="*{unitPrice}" min="0" step="0.01" inputmode="decimal" placeholder="Leave empty to price later">
+		<div class="two-col">
+			<div>
+				<label for="quantity">Quantity</label>
+				<input type="number" th:field="*{quantity}" min="1" inputmode="numeric">
+				<p class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></p>
+			</div>
+			<div>
+				<label for="unitPrice">Price per unit <span class="optional">optional</span></label>
+				<div class="money">
+					<span class="money-sign">$</span>
+					<input type="number" th:field="*{unitPrice}" min="0" step="0.01" inputmode="decimal" placeholder="Price later">
+				</div>
+				<p class="field-error" th:if="${#fields.hasErrors('unitPrice')}" th:errors="*{unitPrice}"></p>
+			</div>
 		</div>
-		<p class="error" th:if="${#fields.hasErrors('unitPrice')}" th:errors="*{unitPrice}"></p>
+
+		<label>Photo <span class="optional">optional</span></label>
+		<!-- The photo he already attached, when editing. -->
+		<div class="photo-current" th:if="*{photoId != null}">
+			<a th:href="@{/photos/{id}(id=*{photoId})}" target="_blank">
+				<img th:src="@{/photos/{id}(id=*{photoId})}" alt="Photo of this job">
+			</a>
+			<label class="check">
+				<input type="checkbox" name="removePhoto" value="true"> Remove this photo
+			</label>
+		</div>
+		<!-- js/app.js shows a preview and shrinks the photo before it uploads.
+		     accept="image/*" lets an iPhone offer "Take Photo" or "Photo Library". -->
+		<label class="photo-picker">
+			<input type="file" name="photo" accept="image/*" data-photo-input>
+			<th:block th:replace="~{fragments :: icon('photo')}"></th:block>
+			<span data-photo-label th:text="*{photoId != null} ? 'Replace photo' : 'Add a photo'">Add a photo</span>
+		</label>
+		<img class="photo-preview" data-photo-preview alt="Preview of the new photo" hidden>
+		<p class="field-error" th:if="${photoError}" th:text="${photoError}"></p>
 
 		<div class="actions">
-			<button type="submit" class="button">Save job</button>
-			<a class="link" th:href="@{/jobs}">Cancel</a>
+			<button type="submit" class="button" data-submit>Save job</button>
+			<a class="ghost" th:href="@{/jobs}">Cancel</a>
 		</div>
+	</form>
+
+	<!-- A separate form, because forms can't be inside each other. -->
+	<form class="danger-zone" th:if="${job.id != null}" method="post"
+		th:action="@{/jobs/{id}/delete(id=${job.id})}"
+		onsubmit="return confirm('Delete this job? This can\'t be undone.');">
+		<button type="submit" class="ghost danger">Delete job</button>
 	</form>
 </main>
 </body>

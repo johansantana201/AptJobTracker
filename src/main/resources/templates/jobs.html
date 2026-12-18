@@ -1,48 +1,66 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Jobs · AptJobTracker</title>
-	<link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<head th:replace="~{fragments :: head('Jobs')}"></head>
 <body>
 <main>
-	<header class="top">
-		<h1>Jobs</h1>
-		<a class="button" th:href="@{/jobs/new}">+ Log a job</a>
-	</header>
+	<header th:replace="~{fragments :: header}"></header>
 
-	<!-- Logging out must be a POST (with the security token th:action adds),
-	     so a link on another site can't log him out. -->
-	<form class="logout" th:action="@{/logout}" method="post">
-		<button type="submit" class="link-button">Log out</button>
-	</form>
+	<!-- Search, and the "Unit 3B" filter when he came from the Buildings tab. -->
+	<div class="toolbar">
+		<div class="chips">
+			<a class="chip" th:if="${unit}" th:href="@{/jobs(q=${q})}" title="Show all units">
+				Unit <strong th:text="${unit}">3B</strong> <span aria-hidden="true">×</span>
+			</a>
+			<a class="chip" th:if="${unit}" th:href="@{/jobs/new(unit=${unit})}">+ Log a job in <span th:text="${unit}">3B</span></a>
+		</div>
+		<form class="search" th:action="@{/jobs}" method="get" role="search">
+			<input type="hidden" name="unit" th:value="${unit}" th:if="${unit}">
+			<th:block th:replace="~{fragments :: icon('search')}"></th:block>
+			<input type="search" name="q" th:value="${q}" placeholder="Search jobs" aria-label="Search jobs">
+		</form>
+	</div>
 
-	<p class="empty" th:if="${jobs.isEmpty()}">No jobs logged yet. Tap "Log a job" to add the first one.</p>
+	<p class="empty" th:if="${jobs.isEmpty() and q == null and unit == null}">
+		No jobs logged yet. Tap "Log a job" to add the first one.</p>
+	<p class="empty" th:if="${jobs.isEmpty() and (q != null or unit != null)}">No jobs match.</p>
 
-	<ul class="job-list" th:unless="${jobs.isEmpty()}">
-		<li class="job" th:each="job : ${jobs}">
-			<div class="job-top">
-				<span class="unit" th:text="'Unit ' + ${job.unit}">Unit 4B</span>
-				<span class="date" th:text="${#temporals.format(job.date, 'EEE, MMM d')}">Fri, Nov 27</span>
-			</div>
-			<p class="desc" th:text="${job.description}">Replaced kitchen faucet</p>
-			<div class="job-bottom">
-				<span class="qty" th:text="'Qty ' + ${job.quantity}">Qty 1</span>
+	<!-- A table built from rows of links, so tapping anywhere on a row opens the job.
+	     On a phone, CSS rearranges each row into two lines. -->
+	<div class="table jobs-table" th:unless="${jobs.isEmpty()}">
+		<div class="thead">
+			<span class="c-desc"><th:block th:replace="~{fragments :: icon('page')}"></th:block>Job</span>
+			<span class="c-unit"><th:block th:replace="~{fragments :: icon('door')}"></th:block>Unit</span>
+			<span class="c-date"><th:block th:replace="~{fragments :: icon('calendar')}"></th:block>Date</span>
+			<span class="c-status"><th:block th:replace="~{fragments :: icon('invoice')}"></th:block>Invoice</span>
+			<span class="c-total num"><th:block th:replace="~{fragments :: icon('dollar')}"></th:block>Total</span>
+		</div>
 
-				<!-- Priced: show the total. If more than 1, also show how it was calculated. -->
-				<span class="price" th:if="${job.unitPrice != null}">
-					<span class="calc" th:if="${job.quantity > 1}"
-						th:text="${job.quantity} + ' × $' + ${#numbers.formatDecimal(job.unitPrice, 1, 'COMMA', 2, 'POINT')} + ' = '">2 × $45.00 = </span>
-					<strong th:text="'$' + ${#numbers.formatDecimal(job.totalPrice, 1, 'COMMA', 2, 'POINT')}">$90.00</strong>
+		<a class="row" th:each="job : ${jobs}" th:href="@{/jobs/{id}(id=${job.id})}">
+			<span class="c-desc">
+				<span class="title" th:text="${job.description}">Replaced kitchen faucet</span>
+				<span class="has-photo" th:if="${job.photoId != null}" title="Has a photo">
+					<th:block th:replace="~{fragments :: icon('photo')}"></th:block>
 				</span>
-
-				<!-- Not priced yet: make it easy to spot. -->
-				<span class="no-price" th:if="${job.unitPrice == null}">No price yet</span>
-			</div>
-		</li>
-	</ul>
+				<span class="open-hint" aria-hidden="true">OPEN</span>
+			</span>
+			<span class="c-unit"><span class="unit-tag" th:text="${job.unit}">4B</span></span>
+			<span class="c-date" th:text="${#temporals.format(job.date, 'MMM d, yyyy')}">Dec 2, 2026</span>
+			<span class="c-status">
+				<span th:if="${job.invoice != null}" class="status billed"
+					th:text="'Invoice #' + ${job.invoice.id}">Invoice #2</span>
+				<span th:if="${job.invoice == null}" class="status">Not billed</span>
+			</span>
+			<span class="c-total num">
+				<th:block th:if="${job.unitPrice != null}">
+					<span class="calc" th:if="${job.quantity > 1}"
+						th:text="${job.quantity} + ' × $' + ${#numbers.formatDecimal(job.unitPrice, 1, 'COMMA', 2, 'POINT')}">2 × $45.00</span>
+					<span th:text="'$' + ${#numbers.formatDecimal(job.totalPrice, 1, 'COMMA', 2, 'POINT')}">$90.00</span>
+				</th:block>
+				<span class="no-price" th:if="${job.unitPrice == null}">No price</span>
+			</span>
+		</a>
+	</div>
+	<p class="count muted" th:unless="${jobs.isEmpty()}" th:text="${jobs.size()} + (${jobs.size()} == 1 ? ' job' : ' jobs')">12 jobs</p>
 </main>
 </body>
 </html>

@@ -1,37 +1,35 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Log in · AptJobTracker</title>
-	<link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
+<head th:replace="~{fragments :: head('Log in')}"></head>
 <body>
-<main class="narrow">
-	<header class="top">
-		<h1>AptJobTracker</h1>
-	</header>
+<main class="narrow login">
+	<h1>AptJobTracker</h1>
+	<p class="muted">Log in to see your jobs.</p>
 
-	<!-- Spring Security adds ?error after a wrong password, and ?logout after logging out. -->
-	<p class="error" th:if="${param.error}">Wrong username or password.</p>
-	<p class="notice" th:if="${param.logout}">You've been logged out.</p>
+	<!-- Spring Security adds ?error after a wrong password and ?logout after logging out.
+	     SecurityConfig adds ?expired when the page sat open too long. -->
+	<p class="alert error" th:if="${param.error}">Wrong username or password. Try again.</p>
+	<p class="alert" th:if="${param.expired}">The page was open for a while, so it needed a refresh. Log in again.</p>
+	<p class="alert" th:if="${param.logout}">You've been logged out.</p>
 
 	<!-- th:action adds a hidden security (CSRF) token, which Spring Security requires. -->
-	<form class="card" th:action="@{/login}" method="post">
+	<form class="stack" th:action="@{/login}" method="post">
 		<label for="username">Username</label>
 		<input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" required autofocus>
 
 		<label for="password">Password</label>
-		<input type="password" id="password" name="password" autocomplete="current-password" required>
+		<div class="password-field">
+			<input type="password" id="password" name="password" autocomplete="current-password" required>
+			<!-- js/app.js switches the box between dots and plain text. -->
+			<button type="button" class="ghost small" data-toggle-password="password" aria-pressed="false">Show</button>
+		</div>
 
 		<label class="check">
 			<input type="checkbox" name="remember-me" checked>
 			Keep me logged in on this device
 		</label>
 
-		<div class="actions">
-			<button type="submit" class="button">Log in</button>
-		</div>
+		<button type="submit" class="button wide">Log in</button>
 	</form>
 </main>
 </body>

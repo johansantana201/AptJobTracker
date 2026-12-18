@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Spring Boot shows this page for any error (instead of the "Whitelabel Error Page").
+     It fills in ${status}, the HTTP error code. -->
+<head th:replace="~{fragments :: head('Something went wrong')}"></head>
+<body>
+<main class="narrow center">
+	<div class="error-code" th:text="${status}">500</div>
+
+	<th:block th:switch="${status}">
+		<th:block th:case="404">
+			<h1>Page not found</h1>
+			<p class="muted">That job or invoice doesn't exist. It may have been deleted.</p>
+		</th:block>
+		<th:block th:case="403">
+			<h1>Not allowed</h1>
+			<p class="muted">Your login may have expired. Log in and try again.</p>
+		</th:block>
+		<th:block th:case="413">
+			<h1>That file is too big</h1>
+			<p class="muted">Try a smaller photo, then save again.</p>
+		</th:block>
+		<th:block th:case="*">
+			<h1>Something went wrong</h1>
+			<p class="muted">Nothing you did. Wait a few seconds and try again.
+				If the app was asleep, the first try can take up to a minute.</p>
+		</th:block>
+	</th:block>
+
+	<div class="actions center">
+		<!-- /jobs sends him to the login page first if he isn't logged in. -->
+		<a class="button" th:href="@{/jobs}">Try again</a>
+		<a class="ghost" th:href="@{/login}">Go to login</a>
+	</div>
+</main>
+</body>
+</html>

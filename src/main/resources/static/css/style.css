@@ -1,28 +1,28 @@
-/* Colors live in one place so light and dark mode stay consistent. */
+/* Dark theme modeled on Notion's: near-black background, soft white text,
+   thin gray dividers, and one blue for the main button.
+   All colors live here, so the whole look can be changed in one place. */
 :root {
-	--bg: #f4f5f7;
-	--card: #ffffff;
-	--text: #1c1f24;
-	--muted: #5f6672;
-	--border: #dde1e7;
-	--accent: #1f6feb;
-	--accent-text: #ffffff;
-	--error: #c62828;
-	--warning: #a15c00;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--bg: #111417;
-		--card: #1b1f24;
-		--text: #e8eaed;
-		--muted: #9aa3ad;
-		--border: #2d333b;
-		--accent: #4c8dff;
-		--accent-text: #0b0d10;
-		--error: #ff6b6b;
-		--warning: #f0b45a;
-	}
+	--bg: #191919;
+	--bg-raised: #202020;
+	--hover: rgba(255, 255, 255, 0.055);
+	--active: rgba(255, 255, 255, 0.09);
+	--border: #2f2f2f;
+	--border-strong: #3f3f3f;
+	--input: #252525;
+	--text: rgba(255, 255, 255, 0.81);
+	--text-strong: rgba(255, 255, 255, 0.92);
+	--muted: #9b9b9b;
+	--faint: #6f6f6f;
+	--blue: #2383e2;
+	--blue-hover: #0f74d6;
+	--blue-soft: rgba(35, 131, 226, 0.16);
+	--red: #e5685f;
+	--red-soft: rgba(229, 104, 95, 0.12);
+	--yellow: #d9a74a;
+	--yellow-soft: rgba(217, 167, 74, 0.13);
+	--green-soft: rgba(79, 151, 104, 0.18);
+	--radius: 6px;
+	color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -31,153 +31,526 @@ body {
 	margin: 0;
 	background: var(--bg);
 	color: var(--text);
-	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, Arial, sans-serif;
 	/* 16px+ stops iPhone Safari from zooming in when a field is tapped. */
-	font-size: 17px;
-	line-height: 1.4;
+	font-size: 16px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
 }
 
 main {
-	max-width: 640px;
+	max-width: 1080px;
 	margin: 0 auto;
-	padding: 16px;
+	padding: 12px 20px 64px;
+}
+main.medium { max-width: 640px; padding-top: 28px; }
+main.narrow { max-width: 400px; padding-top: 12vh; }
+
+h1, h2 { color: var(--text-strong); letter-spacing: -0.01em; }
+h1 { font-size: 2.5rem; font-weight: 700; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.35rem; font-weight: 600; margin: 24px 0 6px; }
+
+a { color: inherit; }
+p { margin: 0 0 12px; }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.center { text-align: center; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.icon {
+	width: 1.1em;
+	height: 1.1em;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
-.top {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	margin-bottom: 16px;
-}
+/* ---------- Buttons ---------- */
 
-h1 { font-size: 1.6rem; margin: 0; }
-
-/* Big, easy-to-tap buttons. */
 .button {
-	display: inline-block;
-	background: var(--accent);
-	color: var(--accent-text);
-	border: none;
-	border-radius: 10px;
-	padding: 12px 18px;
-	font-size: 1rem;
-	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	background: var(--blue);
+	color: #fff;
+	border: 0;
+	border-radius: var(--radius);
+	padding: 8px 14px;
+	min-height: 40px;
+	font: inherit;
+	font-weight: 500;
+	text-decoration: none;
+	cursor: pointer;
+	white-space: nowrap;
+}
+.button:hover { background: var(--blue-hover); }
+.button:disabled { opacity: 0.5; cursor: default; }
+.button.secondary { background: var(--active); color: var(--text-strong); }
+.button.secondary:hover { background: var(--border-strong); }
+.button.wide { width: 100%; }
+
+/* Text-only buttons, like Notion's quiet controls. */
+.ghost {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: none;
+	border: 0;
+	border-radius: var(--radius);
+	color: var(--muted);
+	padding: 8px 10px;
+	min-height: 40px;
+	font: inherit;
 	text-decoration: none;
 	cursor: pointer;
 }
+.ghost:hover { background: var(--hover); color: var(--text); }
+.ghost.small { font-size: 0.85rem; min-height: 32px; padding: 4px 8px; }
+.ghost.danger { color: var(--red); }
+.ghost.danger:hover { background: var(--red-soft); }
 
-.link { color: var(--muted); }
+.actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 20px; }
+.actions.center { justify-content: center; }
 
-/* Login page */
-.narrow { max-width: 420px; }
-.notice { color: var(--muted); }
-.check {
+/* ---------- Page header and tabs ---------- */
+
+.topbar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	min-height: 44px;
+}
+.brand { color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+.topbar form { margin: 0; }
+
+.title-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	margin: 28px 0 18px;
+}
+
+/* The row of pill-shaped tabs. On a phone it scrolls sideways if it doesn't fit. */
+.tabs {
+	display: flex;
+	gap: 4px;
+	overflow-x: auto;
+	scrollbar-width: none;
+	padding-bottom: 10px;
+}
+.tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 6px 12px;
+	border-radius: 999px;
+	color: var(--muted);
+	font-weight: 500;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.tab:hover { background: var(--hover); color: var(--text); }
+.tab.active { background: var(--active); color: var(--text-strong); }
+
+.toolbar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin: 6px 0 4px;
+	min-height: 40px;
+}
+.toolbar p { margin: 0; }
+
+.search {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	font-weight: 400;
-}
-.check input { width: auto; }
-
-/* Log out: a form button that looks like a small link. */
-.logout { margin: -8px 0 12px; text-align: right; }
-.link-button {
-	background: none;
-	border: none;
-	padding: 0;
-	font: inherit;
-	font-size: 0.9rem;
+	gap: 6px;
 	color: var(--muted);
-	text-decoration: underline;
+	margin-left: auto;
+	padding: 0 8px;
+	border-radius: var(--radius);
+}
+.search:focus-within { background: var(--hover); }
+.search input {
+	background: none;
+	border: 0;
+	color: var(--text);
+	width: 150px;
+	padding: 8px 0;
+	font: inherit;
+	outline: none;
+}
+
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: var(--blue-soft);
+	color: #8ec2f5;
+	font-size: 0.9rem;
+	text-decoration: none;
+}
+.chip:hover { filter: brightness(1.2); }
+
+/* ---------- Notion-style tables ---------- */
+/* Rows are links (or labels), laid out with CSS grid. Each table picks its columns. */
+
+.table { border-top: 1px solid var(--border); }
+.thead, .row {
+	display: grid;
+	align-items: center;
+	border-bottom: 1px solid var(--border);
+}
+.thead {
+	color: var(--muted);
+	font-size: 0.9rem;
+	min-height: 38px;
+}
+.thead > span { display: flex; align-items: center; gap: 7px; }
+.thead > span.num { justify-content: flex-end; }
+.thead > span, .row > span { padding: 8px 10px; min-width: 0; }
+
+.row {
+	min-height: 48px;
+	text-decoration: none;
+	color: var(--text);
 	cursor: pointer;
 }
+.row:hover { background: var(--hover); }
 
-.empty { color: var(--muted); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* Job list */
-.job-list {
-	list-style: none;
-	padding: 0;
-	margin: 0;
-	display: grid;
-	gap: 10px;
-}
-
-.job, .card {
-	background: var(--card);
-	border: 1px solid var(--border);
-	border-radius: 12px;
-	padding: 14px 16px;
-}
-
-.job-top {
-	display: flex;
-	justify-content: space-between;
-	gap: 8px;
-}
-
-.job-bottom {
-	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-	gap: 8px;
-}
-
-.price .calc { color: var(--muted); font-size: 0.9rem; }
-
-/* Unpriced jobs stand out so he remembers to price them before the invoice. */
-.no-price {
-	color: var(--warning);
-	font-size: 0.9rem;
+.c-desc { display: flex; align-items: center; gap: 8px; }
+.title {
+	color: var(--text-strong);
 	font-weight: 600;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
+.has-photo { color: var(--muted); display: inline-flex; }
 
-.optional { color: var(--muted); font-weight: 400; }
-
-/* "$" sits inside the left edge of the price box. */
-.money { position: relative; }
-.money-sign {
-	position: absolute;
-	left: 12px;
-	top: 50%;
-	transform: translateY(-50%);
+/* The "OPEN" tag Notion shows on the hovered row (only on devices with a mouse). */
+.open-hint {
+	display: none;
+	margin-left: auto;
+	padding: 1px 7px;
+	border: 1px solid var(--border-strong);
+	border-radius: 5px;
+	font-size: 0.72rem;
+	letter-spacing: 0.06em;
 	color: var(--muted);
+	background: var(--bg-raised);
 }
-.money input { padding-left: 26px; }
+@media (hover: hover) {
+	.row:hover .open-hint { display: inline-block; }
+}
 
-.unit { font-weight: 700; }
-.date, .qty { color: var(--muted); font-size: 0.9rem; }
-.desc { margin: 6px 0; }
-
-/* Form */
-label {
-	display: block;
+.unit-tag {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 4px;
+	background: var(--green-soft);
+	color: #8fd0a7;
 	font-weight: 600;
-	margin: 14px 0 6px;
-}
-
-label:first-child { margin-top: 0; }
-
-input, textarea {
-	width: 100%;
-	font: inherit;
-	color: var(--text);
-	background: var(--bg);
-	border: 1px solid var(--border);
-	border-radius: 8px;
-	padding: 10px 12px;
-}
-
-.error {
-	color: var(--error);
 	font-size: 0.9rem;
-	margin: 6px 0 0;
+	white-space: nowrap;
 }
 
-.actions {
+.status { color: var(--faint); white-space: nowrap; }
+.status.billed { color: var(--text); }
+
+.c-total { white-space: nowrap; }
+.calc { color: var(--muted); font-size: 0.85rem; margin-right: 6px; }
+.no-price { color: var(--yellow); font-weight: 500; }
+
+.jobs-table .thead, .jobs-table .row { grid-template-columns: minmax(200px, 1fr) 100px 140px 130px 170px; }
+.invoices-table .thead, .invoices-table .row { grid-template-columns: minmax(180px, 1fr) 170px 80px 200px 140px; }
+.invoices-table .row .c-total { display: flex; flex-direction: column; align-items: flex-end; }
+.invoices-table .no-price { font-size: 0.8rem; }
+.pick-table .thead, .pick-table .row { grid-template-columns: 44px minmax(180px, 1fr) 100px 140px 120px; }
+.c-check input { width: 18px; height: 18px; accent-color: var(--blue); margin: 0; }
+
+.count { margin-top: 10px; font-size: 0.85rem; }
+.empty {
+	color: var(--muted);
+	padding: 40px 0;
+	text-align: center;
+	border-top: 1px solid var(--border);
+}
+
+/* On a phone, each row becomes two lines:
+   job title ............ total
+   unit · date · invoice                */
+@media (max-width: 720px) {
+	main { padding-left: 14px; padding-right: 14px; }
+	h1 { font-size: 2rem; }
+	.thead { display: none; }
+
+	.jobs-table .row {
+		grid-template-columns: auto auto 1fr auto;
+		grid-template-areas: "desc desc desc total" "unit date status status";
+		padding: 6px 0;
+	}
+	.jobs-table .c-desc { grid-area: desc; }
+	.jobs-table .c-unit { grid-area: unit; }
+	.jobs-table .c-date { grid-area: date; }
+	.jobs-table .c-status { grid-area: status; }
+	.jobs-table .c-total { grid-area: total; }
+	.jobs-table .row > span { padding: 2px 8px; }
+	.jobs-table .c-date, .jobs-table .c-status { color: var(--muted); font-size: 0.85rem; }
+	.jobs-table .calc { display: none; }
+
+	.invoices-table .row {
+		grid-template-columns: 1fr auto;
+		grid-template-areas: "desc total" "dates count";
+		padding: 6px 0;
+	}
+	.invoices-table .c-desc { grid-area: desc; }
+	.invoices-table .c-dates { grid-area: dates; color: var(--muted); font-size: 0.85rem; }
+	.invoices-table .c-count { grid-area: count; color: var(--muted); font-size: 0.85rem; }
+	.invoices-table .c-count::after { content: " jobs"; }
+	.invoices-table .c-total { grid-area: total; }
+	.invoices-table .c-date { display: none; }
+	.invoices-table .row > span { padding: 2px 8px; }
+
+	.pick-table .row {
+		grid-template-columns: 44px auto 1fr auto;
+		grid-template-areas: "check desc desc total" "check unit date date";
+		padding: 6px 0;
+	}
+	.pick-table .c-check { grid-area: check; }
+	.pick-table .c-desc { grid-area: desc; }
+	.pick-table .c-unit { grid-area: unit; }
+	.pick-table .c-date { grid-area: date; color: var(--muted); font-size: 0.85rem; }
+	.pick-table .c-total { grid-area: total; }
+	.pick-table .row > span { padding: 2px 8px; }
+
+	.search { margin-left: 0; width: 100%; background: var(--hover); }
+	.search input { width: 100%; }
+}
+
+/* ---------- Forms ---------- */
+
+.stack { display: flex; flex-direction: column; }
+.stack > label:not(.check):not(.photo-picker), .two-col label {
+	display: block;
+	color: var(--muted);
+	font-size: 0.9rem;
+	font-weight: 500;
+	margin: 16px 0 6px;
+}
+.optional { color: var(--faint); font-weight: 400; margin-left: 4px; }
+
+input[type="text"], input[type="password"], input[type="date"], input[type="number"], textarea {
+	width: 100%;
+	background: var(--input);
+	color: var(--text-strong);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius);
+	padding: 9px 11px;
+	min-height: 44px;
+	font: inherit;
+}
+textarea { resize: vertical; }
+input:focus, textarea:focus {
+	outline: none;
+	border-color: var(--blue);
+	box-shadow: 0 0 0 3px var(--blue-soft);
+}
+::placeholder { color: var(--faint); }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.money { position: relative; }
+.money-sign { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.money input { padding-left: 24px; }
+
+.check { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--text); }
+.check input { width: 18px; height: 18px; accent-color: var(--blue); }
+
+.field-error { color: var(--red); font-size: 0.9rem; margin: 6px 0 0; }
+
+.password-field { position: relative; }
+.password-field input { padding-right: 70px; }
+.password-field button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+
+/* The "Add a photo" button wraps the real file input, which is hidden. */
+.photo-picker {
+	position: relative;
 	display: flex;
 	align-items: center;
-	gap: 16px;
-	margin-top: 20px;
+	justify-content: center;
+	gap: 8px;
+	padding: 14px;
+	border: 1px dashed var(--border-strong);
+	border-radius: var(--radius);
+	color: var(--muted);
+	cursor: pointer;
+}
+.photo-picker:hover { background: var(--hover); color: var(--text); }
+.photo-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.photo-picker:focus-within { border-color: var(--blue); }
+.photo-preview, .photo-current img {
+	display: block;
+	max-width: 100%;
+	max-height: 320px;
+	border-radius: var(--radius);
+	margin-top: 10px;
+	border: 1px solid var(--border);
+}
+.photo-preview[hidden] { display: none; }
+.photo-current { margin-bottom: 10px; }
+
+.back {
+	display: inline-block;
+	color: var(--muted);
+	text-decoration: none;
+	font-size: 0.9rem;
+	margin-bottom: 14px;
+}
+.back:hover { color: var(--text); }
+
+.danger-zone { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+.alert {
+	padding: 10px 12px;
+	border-radius: var(--radius);
+	background: var(--blue-soft);
+	color: var(--text-strong);
+}
+.alert.error { background: var(--red-soft); color: #f4a29c; }
+.alert.warning { background: var(--yellow-soft); color: #ecc77f; }
+
+/* ---------- Login and error pages ---------- */
+
+.login h1 { font-size: 2rem; margin-bottom: 4px; }
+.login .button.wide { margin-top: 22px; }
+.error-code { font-size: 4rem; font-weight: 700; color: var(--faint); line-height: 1; margin-bottom: 8px; }
+.narrow.center h1 { font-size: 1.8rem; margin-bottom: 8px; }
+
+/* ---------- Invoice ---------- */
+
+.invoice-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 6px 0 14px; }
+.invoice-head h2 { margin-top: 0; font-size: 1.8rem; }
+.invoice-head .actions { margin-top: 0; }
+
+.invoice-scroll { overflow-x: auto; }
+.invoice-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+.invoice-table th {
+	text-align: left;
+	color: var(--muted);
+	font-weight: 500;
+	font-size: 0.9rem;
+}
+.invoice-table th, .invoice-table td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.invoice-table th.num, .invoice-table td.num { text-align: right; }
+.invoice-table tfoot td { font-weight: 700; color: var(--text-strong); border-bottom: 0; font-size: 1.05rem; }
+.invoice-table form { margin: 0; }
+.plain { text-decoration: none; color: var(--text-strong); }
+.plain:hover { text-decoration: underline; }
+.print-only { display: none; }
+
+.sticky-actions {
+	position: sticky;
+	bottom: 0;
+	background: var(--bg);
+	padding: 12px 0;
+	border-top: 1px solid var(--border);
+	margin-top: 0;
+}
+
+/* Printing (or "Save as PDF") gives a plain black-on-white invoice. */
+@media print {
+	:root { color-scheme: light; }
+	body { background: #fff; color: #000; }
+	main { max-width: none; padding: 0; }
+	.page-head, .no-print, .back { display: none !important; }
+	.invoice-head h2, .invoice-table tfoot td, .plain { color: #000; }
+	.muted { color: #444; }
+	.invoice-scroll { overflow: visible; }
+	.invoice-table th { color: #000; }
+	.invoice-table th, .invoice-table td { border-color: #bbb; }
+	.print-only { display: inline; color: #444; margin-left: 6px; }
+}
+
+/* ---------- Buildings ---------- */
+
+.buildings { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px; }
+@media (max-width: 760px) { .buildings { grid-template-columns: 1fr; } }
+
+.building h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.building h2 .small { font-weight: 400; margin-left: 4px; }
+
+.floor {
+	display: grid;
+	/* minmax(0, 1fr) lets the squares shrink to fit a phone screen. */
+	grid-template-columns: 18px repeat(6, minmax(0, 1fr));
+	gap: 6px;
+	margin-bottom: 6px;
+}
+.floor-label { align-self: center; color: var(--faint); font-size: 0.85rem; text-align: center; }
+
+.apt {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	aspect-ratio: 1 / 0.85;
+	padding: 6px 8px;
+	border-radius: var(--radius);
+	border: 1px solid var(--border);
+	background: var(--bg-raised);
+	text-decoration: none;
+	color: var(--text);
+}
+.apt:hover { border-color: var(--border-strong); filter: brightness(1.25); }
+.apt-unit { font-weight: 600; font-size: 0.9rem; color: var(--text-strong); }
+.apt-count { font-size: 0.8rem; color: var(--muted); align-self: flex-end; }
+.apt.none .apt-unit { color: var(--muted); font-weight: 500; }
+.apt.few { background: rgba(35, 131, 226, 0.14); border-color: rgba(35, 131, 226, 0.28); }
+.apt.many { background: rgba(35, 131, 226, 0.32); border-color: rgba(35, 131, 226, 0.5); }
+.apt.few .apt-count, .apt.many .apt-count { color: var(--text-strong); }
+
+.dot {
+	position: absolute;
+	top: 7px;
+	right: 7px;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--yellow);
+}
+.dot.inline { position: static; display: inline-block; margin-right: 6px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0 8px; }
+.legend > span { display: inline-flex; align-items: center; }
+.swatch {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	border-radius: 3px;
+	margin-right: 6px;
+	border: 1px solid var(--border);
+	background: var(--bg-raised);
+}
+.swatch.few { background: rgba(35, 131, 226, 0.14); border-color: rgba(35, 131, 226, 0.28); }
+.swatch.many { background: rgba(35, 131, 226, 0.32); border-color: rgba(35, 131, 226, 0.5); }
+
+@media (max-width: 420px) {
+	.floor { gap: 4px; margin-bottom: 4px; }
+	.apt { padding: 4px 5px; }
+	.apt-unit { font-size: 0.82rem; }
+	.dot { top: 5px; right: 5px; }
 }

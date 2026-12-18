@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Invoices')}"></head>
+<body>
+<main>
+	<header th:replace="~{fragments :: header}"></header>
+
+	<div class="toolbar">
+		<p class="muted" th:text="${unbilledCount} == 1 ? '1 job not billed yet' : ${unbilledCount} + ' jobs not billed yet'">5 jobs not billed yet</p>
+		<a class="button secondary" th:href="@{/invoices/new}" th:if="${unbilledCount > 0}">New invoice</a>
+	</div>
+
+	<p class="empty" th:if="${invoices.isEmpty()}">
+		No invoices yet. When it's time to bill the owner, tap "New invoice" and pick the jobs.</p>
+
+	<div class="table invoices-table" th:unless="${invoices.isEmpty()}">
+		<div class="thead">
+			<span class="c-desc"><th:block th:replace="~{fragments :: icon('page')}"></th:block>Invoice</span>
+			<span class="c-dates"><th:block th:replace="~{fragments :: icon('calendar')}"></th:block>Jobs from</span>
+			<span class="c-count num"><th:block th:replace="~{fragments :: icon('hash')}"></th:block>Jobs</span>
+			<span class="c-total num"><th:block th:replace="~{fragments :: icon('dollar')}"></th:block>Total</span>
+			<span class="c-date"><th:block th:replace="~{fragments :: icon('clock')}"></th:block>Created</span>
+		</div>
+
+		<a class="row" th:each="s : ${invoices}" th:href="@{/invoices/{id}(id=${s.invoice.id})}">
+			<span class="c-desc">
+				<th:block th:replace="~{fragments :: icon('invoice')}"></th:block>
+				<span class="title" th:text="'Invoice #' + ${s.invoice.id}">Invoice #2</span>
+				<span class="open-hint" aria-hidden="true">OPEN</span>
+			</span>
+			<span class="c-dates">
+				<th:block th:if="${s.from != null}"
+					th:text="${#temporals.format(s.from, 'MMM d')} + ' – ' + ${#temporals.format(s.to, 'MMM d')}">Dec 1 – Dec 14</th:block>
+				<th:block th:if="${s.from == null}">No jobs</th:block>
+			</span>
+			<span class="c-count num" th:text="${s.jobCount}">8</span>
+			<span class="c-total num">
+				<span th:text="'$' + ${#numbers.formatDecimal(s.total, 1, 'COMMA', 2, 'POINT')}">$1,200.00</span>
+				<span class="no-price" th:if="${s.unpricedCount > 0}" th:text="${s.unpricedCount} == 1 ? '1 needs a price' : ${s.unpricedCount} + ' need a price'">2 need a price</span>
+			</span>
+			<span class="c-date" th:text="${#temporals.format(s.invoice.createdOn, 'MMM d, yyyy')}">Dec 15, 2026</span>
+		</a>
+	</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Invoice #' + ${summary.invoice.id})}"></head>
+<body>
+<main>
+	<header th:replace="~{fragments :: header}"></header>
+
+	<div class="invoice-head">
+		<div>
+			<a class="back no-print" th:href="@{/invoices}">← All invoices</a>
+			<h2 th:text="'Invoice #' + ${summary.invoice.id}">Invoice #2</h2>
+			<p class="muted">
+				<th:block th:if="${summary.from != null}"
+					th:text="'Work from ' + ${#temporals.format(summary.from, 'MMM d')} + ' to ' + ${#temporals.format(summary.to, 'MMM d, yyyy')} + ' · '">Work from Dec 1 to Dec 14, 2026 · </th:block>
+				<span th:text="'Created ' + ${#temporals.format(summary.invoice.createdOn, 'MMM d, yyyy')}">Created Dec 15, 2026</span>
+			</p>
+		</div>
+		<div class="actions no-print">
+			<!-- Printing also lets him "Save as PDF" to text or email it. -->
+			<button type="button" class="button" onclick="window.print()">Print / Save PDF</button>
+		</div>
+	</div>
+
+	<p class="alert warning no-print" th:if="${summary.unpricedCount > 0}"
+		th:text="${summary.unpricedCount} == 1
+			? '1 job has no price yet. Tap it to add one before sending.'
+			: ${summary.unpricedCount} + ' jobs have no price yet. Tap them to add one before sending.'">2 jobs have no price yet.</p>
+
+	<p class="empty" th:if="${summary.jobs.isEmpty()}">This invoice has no jobs left on it.</p>
+
+	<!-- A real <table> here, laid out like the invoice he sends the owner. -->
+	<div class="invoice-scroll" th:unless="${summary.jobs.isEmpty()}">
+		<table class="invoice-table">
+			<thead>
+				<tr>
+					<th>Apartment Unit</th>
+					<th>Description</th>
+					<th class="num">Quantity</th>
+					<th class="num">Unit Price</th>
+					<th class="num">Total Price</th>
+					<th class="no-print"><span class="visually-hidden">Remove</span></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="job : ${summary.jobs}">
+					<td th:text="${job.unit}">4B</td>
+					<td>
+						<a class="plain" th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.description}">Replaced faucet</a>
+						<span class="print-only date-note" th:text="${#temporals.format(job.date, 'MMM d')}"></span>
+						<span class="muted small no-print" th:text="' · ' + ${#temporals.format(job.date, 'MMM d')}"> · Dec 2</span>
+					</td>
+					<td class="num" th:text="${job.quantity}">1</td>
+					<td class="num">
+						<span th:if="${job.unitPrice != null}" th:text="'$' + ${#numbers.formatDecimal(job.unitPrice, 1, 'COMMA', 2, 'POINT')}">$45.00</span>
+						<a class="no-price" th:if="${job.unitPrice == null}" th:href="@{/jobs/{id}(id=${job.id})}">Add price</a>
+					</td>
+					<td class="num">
+						<span th:if="${job.unitPrice != null}" th:text="'$' + ${#numbers.formatDecimal(job.totalPrice, 1, 'COMMA', 2, 'POINT')}">$90.00</span>
+					</td>
+					<td class="no-print">
+						<form th:action="@{/invoices/{id}/jobs/{jobId}/remove(id=${summary.invoice.id},jobId=${job.id})}" method="post"
+							onsubmit="return confirm('Take this job off the invoice? It stays in your job list.');">
+							<button type="submit" class="ghost small" title="Take off this invoice">Remove</button>
+						</form>
+					</td>
+				</tr>
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="4" class="num">Total</td>
+					<td class="num" th:text="'$' + ${#numbers.formatDecimal(summary.total, 1, 'COMMA', 2, 'POINT')}">$1,200.00</td>
+					<td class="no-print"></td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+
+	<form class="danger-zone no-print" th:action="@{/invoices/{id}/delete(id=${summary.invoice.id})}" method="post"
+		onsubmit="return confirm('Delete this invoice? Its jobs stay in your job list and go back to \'Not billed\'.');">
+		<button type="submit" class="ghost danger">Delete invoice</button>
+	</form>
+</main>
+</body>
+</html>

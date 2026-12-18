@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Buildings')}"></head>
+<body>
+<main>
+	<header th:replace="~{fragments :: header}"></header>
+
+	<p class="muted">Tap an apartment to see its jobs. Floor 5 is at the top, like the real building.</p>
+
+	<div class="buildings">
+		<section class="building" th:each="b : ${buildings}">
+			<h2>
+				<th:block th:replace="~{fragments :: icon('building')}"></th:block>
+				<span th:text="${b.number}">307</span>
+				<span class="muted small" th:text="'Apartments ' + ${b.firstLetter} + '–' + ${b.lastLetter}">Apartments A–F</span>
+			</h2>
+
+			<div class="floor" th:each="floor : ${b.floors}">
+				<span class="floor-label" th:text="${floor.number}">5</span>
+				<!-- Shade gets stronger with more jobs; a yellow dot means work not billed yet. -->
+				<a class="apt" th:each="apt : ${floor.apartments}"
+					th:href="@{/jobs(unit=${apt.unit})}"
+					th:classappend="${apt.jobCount == 0} ? 'none' : (${apt.jobCount < 3} ? 'few' : 'many')"
+					th:title="${apt.jobCount == 0} ? 'No jobs yet' : ${apt.jobCount} + ' jobs, last on ' + ${#temporals.format(apt.lastJob, 'MMM d')}">
+					<span class="apt-unit" th:text="${apt.unit}">5A</span>
+					<span class="apt-count" th:text="${apt.jobCount == 0} ? '–' : ${apt.jobCount}">2</span>
+					<span class="dot" th:if="${apt.unbilledCount > 0}" aria-label="Has jobs not billed yet"></span>
+				</a>
+			</div>
+		</section>
+	</div>
+
+	<div class="legend muted small">
+		<span><span class="swatch none"></span>No jobs</span>
+		<span><span class="swatch few"></span>1–2 jobs</span>
+		<span><span class="swatch many"></span>3+ jobs</span>
+		<span><span class="dot inline"></span>Not billed yet</span>
+	</div>
+
+	<section th:unless="${others.isEmpty()}">
+		<h2>Other places</h2>
+		<p class="muted small">Jobs whose unit isn't an apartment, like a boiler room or hallway.</p>
+		<div class="chips">
+			<a class="chip" th:each="o : ${others}" th:href="@{/jobs(q=${o.unit})}">
+				<span th:text="${o.unit}">Boiler room</span> <span class="muted" th:text="${o.jobCount}">2</span>
+			</a>
+		</div>
+	</section>
+</main>
+</body>
+</html>

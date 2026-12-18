@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('New invoice')}"></head>
+<body>
+<main>
+	<header th:replace="~{fragments :: header}"></header>
+
+	<h2>New invoice</h2>
+	<p class="muted">Tick the jobs to bill. Everything not billed yet starts ticked.</p>
+	<p class="alert error" th:if="${error}" th:text="${error}"></p>
+
+	<p class="empty" th:if="${jobs.isEmpty()}">Every job is already on an invoice.</p>
+
+	<form th:action="@{/invoices}" method="post" th:unless="${jobs.isEmpty()}" data-invoice-form>
+		<div class="table pick-table">
+			<div class="thead">
+				<span class="c-check"><input type="checkbox" checked data-check-all aria-label="Tick all jobs"></span>
+				<span class="c-desc">Job</span>
+				<span class="c-unit">Unit</span>
+				<span class="c-date">Date</span>
+				<span class="c-total num">Total</span>
+			</div>
+			<!-- Each row is a <label>, so tapping anywhere on it ticks the box. -->
+			<label class="row" th:each="job : ${jobs}">
+				<span class="c-check"><input type="checkbox" name="jobIds" th:value="${job.id}" checked></span>
+				<span class="c-desc"><span class="title" th:text="${job.description}">Replaced faucet</span></span>
+				<span class="c-unit"><span class="unit-tag" th:text="${job.unit}">4B</span></span>
+				<span class="c-date" th:text="${#temporals.format(job.date, 'MMM d, yyyy')}">Dec 2, 2026</span>
+				<span class="c-total num">
+					<span th:if="${job.unitPrice != null}" th:text="'$' + ${#numbers.formatDecimal(job.totalPrice, 1, 'COMMA', 2, 'POINT')}">$90.00</span>
+					<span class="no-price" th:if="${job.unitPrice == null}">No price</span>
+				</span>
+			</label>
+		</div>
+
+		<div class="actions sticky-actions">
+			<button type="submit" class="button" data-invoice-submit>Create invoice</button>
+			<a class="ghost" th:href="@{/invoices}">Cancel</a>
+		</div>
+	</form>
+</main>
+</body>
+</html>
